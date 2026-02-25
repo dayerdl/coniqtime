@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.coniqtime.scheduler</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/python3</string>
+        <string>-u</string>
+        <string>coniqtime_scheduler.py</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>__WORKING_DIR__</string>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>__WORKING_DIR__/logs/coniqtime_scheduler.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>__WORKING_DIR__/logs/coniqtime_scheduler.err.log</string>
+</dict>
+</plist>
