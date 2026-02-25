@@ -77,6 +77,10 @@ launchctl unload ~/Library/LaunchAgents/com.coniqtime.scheduler.plist
 rm ~/Library/LaunchAgents/com.coniqtime.scheduler.plist
 ```
 
+**Run via GitHub Actions (scheduled):**
+
+A workflow runs the same clock-in/clock-out actions on a schedule (weekdays at 09:00, 14:00, 15:00, 18:00 Madrid time, using UTC cron). Add these **repository secrets** in GitHub: `CONIQTIME_EMAIL`, `CONIQTIME_PASSWORD`. The workflow is in `.github/workflows/scheduler.yml` and can also be triggered manually from the Actions tab.
+
 The scheduler uses Europe/Madrid timezone, polls every 30 seconds, runs only on weekdays, and fires each slot once per day (1-hour tolerance).
 
 ## Project structure
@@ -84,6 +88,7 @@ The scheduler uses Europe/Madrid timezone, polls every 30 seconds, runs only on 
 - `coniqtime_checkin.py` – ConiqTime API client (login, clock-in, clock-out, list) and CLI
 - `coniqtime_scheduler.py` – Daemon for automatic clock-in/out at 09:00, 14:00, 15:00, 18:00
 - `com.coniqtime.scheduler.plist` – macOS launchd configuration (optional)
+- `.github/workflows/scheduler.yml` – GitHub Action for scheduled clock-in/out (weekdays)
 - `requirements.txt` – Dependencies
 - `.env.example` – Example environment variables
 - `README.md` – This file

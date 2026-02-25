@@ -1,0 +1,47 @@
+# ConiqTime scheduler: run clock-in/clock-out at 09:00, 14:00, 15:00, 18:00 Europe/Madrid on weekdays.
+# Cron is in UTC: 08:00, 13:00, 14:00, 17:00 UTC = 09:00, 14:00, 15:00, 18:00 Madrid (CET). In summer (CEST) runs are ~1h late.
+# Add repository secrets: CONIQTIME_EMAIL, CONIQTIME_PASSWORD
+
+name: ConiqTime scheduler
+
+on:
+  schedule:
+    # 09:00, 14:00, 15:00, 18:00 Madrid (weekdays) → 08:00, 13:00, 14:00, 17:00 UTC
+    - cron: "0 8,13,14,17 * * 1-5"
+  workflow_dispatch: # allow manual run for testing
+
+jobs:
+  clock:
+    runs-on: ubuntu-latest
+    environment: production
+
+    
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Determine action from run time (UTC)
+        id: action
+        run: |
+          HOUR=$(date -u +%H)
+          case "$HOUR" in
+            08) echo "flag=--clock-in" >> $GITHUB_OUTPUT; echo "name=clock-in" >> $GITHUB_OUTPUT ;;
+            13) echo "flag=--clock-out" >> $GITHUB_OUTPUT; echo "name=clock-out" >> $GITHUB_OUTPUT ;;
+            14) echo "flag=--clock-in" >> $GITHUB_OUTPUT; echo "name=clock-in" >> $GITHUB_OUTPUT ;;
+            17) echo "flag=--clock-out" >> $GITHUB_OUTPUT; echo "name=clock-out" >> $GITHUB_OUTPUT ;;
+            *) echo "Unexpected hour $HOUR, defaulting to clock-out"; echo "flag=--clock-out" >> $GITHUB_OUTPUT; echo "name=clock-out" >> $GITHUB_OUTPUT ;;
+          esac
+
+      - name: Run ConiqTime ${{ steps.action.outputs.name }}
+        env:
+          CONIQTIME_EMAIL: ${{ secrets.CONIQTIME_EMAIL }}
+          CONIQTIME_PASSWORD: ${{ secrets.CONIQTIME_PASSWORD }}
+        run: python coniqtime_checkin.py ${{ steps.action.outputs.flag }}
